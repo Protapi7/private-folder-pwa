@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Private Folder" />
+  <title>Private Folder - Triple Security System</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- ===================================== -->
+    <!-- LOCKED VIEW (:SECURITY)               -->
+    <!-- ===================================== -->
+    <section id="lockView" class="view lock-view hidden" aria-label="Security Login">
+      <div class="lock-card">
+        <div class="brand-badge">
+          <span class="shield-dot"></span>
+          <span>TRIPLE SECURITY SYSTEM</span>
+        </div>
+        <h1 class="lock-title">SECURITY LOGIN</h1>
+        <p id="lockSubtitle" class="lock-subtitle">Enter password to unlock Private folder</p>
+
+        <div id="pinDisplay" class="pin-display" aria-live="polite">
+          <div class="pin-dots" id="pinDots">
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+          </div>
+          <div id="pinError" class="pin-error" role="alert"></div>
+        </div>
+
+        <div class="keypad" role="group" aria-label="Security keypad">
+          <button type="button" class="key-btn" data-key="1">1</button>
+          <button type="button" class="key-btn" data-key="2">2</button>
+          <button type="button" class="key-btn" data-key="3">3</button>
+          <button type="button" class="key-btn" data-key="4">4</button>
+          <button type="button" class="key-btn" data-key="5">5</button>
+          <button type="button" class="key-btn" data-key="6">6</button>
+          <button type="button" class="key-btn" data-key="7">7</button>
+          <button type="button" class="key-btn" data-key="8">8</button>
+          <button type="button" class="key-btn" data-key="9">9</button>
+          <button type="button" class="key-btn key-muted" data-action="clear" aria-label="Clear">CLR</button>
+          <button type="button" class="key-btn" data-key="0">0</button>
+          <button type="button" class="key-btn key-muted" data-action="backspace" aria-label="Backspace">&#9003;</button>
+        </div>
+
+        <button type="button" id="submitPinBtn" class="btn btn-primary btn-full">
+          Verify Password
+        </button>
+
+        <div class="lock-footer-meta">
+          <span id="lockItemBadge">Vault sealed</span>
+          <span id="cryptoBadge">AES-GCM</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================== -->
+    <!-- ACTION RESULT VIEW (:DELETE / :TEMP)  -->
+    <!-- ===================================== -->
+    <section id="resultView" class="view result-view hidden" aria-live="polite">
+      <div class="result-card">
+        <div id="resultIcon" class="result-icon"></div>
+        <h2 id="resultTitle" class="result-title"></h2>
+        <p id="resultMessage" class="result-message"></p>
+        <div class="result-actions">
+          <button type="button" id="resultPrimaryBtn" class="btn btn-primary btn-full"></button>
+          <button type="button" id="resultSecondaryBtn" class="btn btn-ghost btn-full hidden"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================== -->
+    <!-- UNLOCKED VIEW (:MENU & PRIVATE FOLDER)-->
+    <!-- ===================================== -->
+    <section id="vaultView" class="view vault-view hidden" aria-label="Private Folder">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="folder-pill">
+            <span class="folder-dot"></span>
+            <div>
+              <div class="folder-name">Private</div>
+              <div id="vaultMeta" class="folder-meta">0 items</div>
+            </div>
+          </div>
+        </div>
+        <button type="button" id="lockNowBtn" class="btn btn-lock">
+          Lock Folder
+        </button>
+      </header>
+
+      <div id="toastBanner" class="toast hidden" role="status"></div>
+
+      <nav class="tab-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="files" role="tab" aria-selected="true">
+          Private Folder
+        </button>
+        <button type="button" class="tab-btn" data-tab="trash" role="tab" aria-selected="false">
+          Recycle Bin <span id="trashBadge" class="badge hidden">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="menu" role="tab" aria-selected="false">
+          Options
+        </button>
+      </nav>
+
+      <!-- TAB: PRIVATE FOLDER -->
+      <main id="tabFiles" class="tab-panel active">
+        <div class="action-row">
+          <label class="btn btn-primary action-btn" for="fileInput">
+            + Add Files / Photos
+          </label>
+          <input id="fileInput" type="file" multiple hidden />
+          <button type="button" id="newNoteBtn" class="btn btn-secondary action-btn">
+            + New Note
+          </button>
+        </div>
+
+        <div class="search-wrap">
+          <input id="searchInput" type="search" class="search-input" placeholder="Search files and notes..." autocomplete="off" />
+        </div>
+
+        <div id="itemsList" class="items-list"></div>
+        <div id="emptyFolderState" class="empty-state hidden">
+          <div class="empty-icon">&#128193;</div>
+          <h3>Private Folder is Empty</h3>
+          <p>Add photos, documents, or private notes. Tap <strong>Lock Folder</strong> anytime to seal everything behind your Triple Security PINs.</p>
+        </div>
+      </main>
+
+      <!-- TAB: RECYCLE BIN -->
+      <main id="tabTrash" class="tab-panel hidden">
+        <div class="trash-header">
+          <div>
+            <h3>Recycle Bin</h3>
+            <p class="muted-text">Folders moved with Temp Delete appear here.</p>
+          </div>
+          <button type="button" id="emptyTrashBtn" class="btn btn-danger btn-sm hidden">
+            Empty Bin
+          </button>
+        </div>
+        <div id="trashList" class="items-list"></div>
+        <div id="emptyTrashState" class="empty-state hidden">
+          <div class="empty-icon">&#128465;</div>
+          <h3>Recycle Bin is Empty</h3>
+          <p>When a locked folder is temporarily deleted, its snapshot is saved here for recovery.</p>
+        </div>
+      </main>
+
+      <!-- TAB: OPTIONS / MENU (Time.bat parity + Install Guide) -->
+      <main id="tabMenu" class="tab-panel hidden">
+        <div class="menu-card">
+          <h3>Private Folder Security Menu</h3>
+          <p class="muted-text">Mirrors your Windows Time.bat options for Android &amp; iOS.</p>
+          <div class="menu-options">
+            <button type="button" id="menuLockBtn" class="menu-option-btn">
+              <span>1. Lock Folder</span>
+              <span class="menu-arrow">&#8594;</span>
+            </button>
+            <button type="button" id="menuTrashBtn" class="menu-option-btn">
+              <span>2. Open Recycle Bin</span>
+              <span class="menu-arrow">&#8594;</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="menu-card">
+          <h3>Triple Security PINs</h3>
+          <ul class="pin-guide-list">
+            <li><span class="code-pill">121212</span> <span><strong>Normal Unlock</strong> — Opens your Private folder</span></li>
+            <li><span class="code-pill code-warn">707070</span> <span><strong>Temporary Delete</strong> — Moves folder to Recycle Bin &amp; creates fresh Private folder</span></li>
+            <li><span class="code-pill code-danger">909090</span> <span><strong>Permanent Delete</strong> — Immediately wipes all contents &amp; creates fresh Private folder</span></li>
+          </ul>
+        </div>
+
+        <div class="menu-card">
+          <h3>Install on Phone (Offline App)</h3>
+          <div class="install-steps">
+            <p><strong>Android (Chrome):</strong> Tap <code>&#8942;</code> menu &rarr; <strong>Add to Home screen</strong> / <strong>Install app</strong>.</p>
+            <p><strong>iPhone / iPad (Safari):</strong> Tap the <strong>Share</strong> icon &rarr; <strong>Add to Home Screen</strong>.</p>
+          </div>
+          <p id="securityContextNote" class="muted-text small-note"></p>
+        </div>
+      </main>
+    </section>
+
+    <!-- ===================================== -->
+    <!-- MODAL: NOTE EDITOR                    -->
+    <!-- ===================================== -->
+    <div id="noteModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="noteModalTitle">
+      <div class="modal-backdrop" data-close="noteModal"></div>
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3 id="noteModalTitle">New Private Note</h3>
+          <button type="button" class="icon-close" data-close="noteModal" aria-label="Close">&times;</button>
+        </div>
+        <input id="noteTitleInput" type="text" class="text-input" placeholder="Note title (e.g., Bank PINs)" maxlength="80" />
+        <textarea id="noteBodyInput" class="textarea-input" rows="8" placeholder="Write private text here..."></textarea>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="noteModal">Cancel</button>
+          <button type="button" id="saveNoteBtn" class="btn btn-primary">Save Note</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- MODAL: FILE / NOTE PREVIEW            -->
+    <!-- ===================================== -->
+    <div id="previewModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+      <div class="modal-backdrop" data-close="previewModal"></div>
+      <div class="modal-sheet modal-sheet-lg">
+        <div class="modal-header">
+          <h3 id="previewTitle" class="truncate">Preview</h3>
+          <button type="button" class="icon-close" data-close="previewModal" aria-label="Close">&times;</button>
+        </div>
+        <div id="previewBody" class="preview-body"></div>
+        <div class="modal-footer">
+          <button type="button" id="previewDeleteBtn" class="btn btn-danger">Delete</button>
+          <button type="button" id="previewDownloadBtn" class="btn btn-primary">Download</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
